@@ -12,7 +12,7 @@
     }
   },
   "bin": {
-    "clicklatch": "./dist/cli.js"
+    "clicklatch": "dist/cli.js"
   },
   "files": [
     "dist",
