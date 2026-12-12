@@ -1,0 +1,12 @@
+node_modules/
+dist/
+coverage/
+*.log
+*.tgz
+clicklatch-audit.jsonl
+clicklatch-report.html
+clicklatch-chaos.json
+chaos-report-preview*.png
+clicklatch-demo.mp4
+.DS_Store
+.env

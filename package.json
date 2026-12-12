@@ -1,0 +1,80 @@
+{
+  "name": "clicklatch",
+  "version": "0.1.0",
+  "description": "ClickLatch by Zelfinberg — Deterministic execution security for AI browsers. Lock AI browser actions to approved task intent.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "bin": {
+    "clicklatch": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "schemas",
+    "fixtures",
+    "README.md",
+    "SECURITY.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node -e \"import('node:fs').then(fs => { fs.mkdirSync('dist/reporting/templates', { recursive: true }); fs.copyFileSync('src/reporting/templates/report.html', 'dist/reporting/templates/report.html'); })\"",
+    "clean": "node -e \"import('node:fs').then(fs => fs.rmSync('dist', { recursive: true, force: true }))\"",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src tests scripts",
+    "test": "vitest run",
+    "test:unit": "vitest run tests/unit",
+    "test:security": "vitest run tests/security",
+    "test:integration": "vitest run tests/integration",
+    "test:chaos": "vitest run tests/chaos",
+    "chaos": "node dist/cli.js chaos",
+    "verify-build": "tsx scripts/verify-build.ts",
+    "smoke": "tsx scripts/smoke-test.ts"
+  },
+  "dependencies": {
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1",
+    "commander": "12.1.0",
+    "playwright": "1.66.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.17.0",
+    "@playwright/test": "1.66.0",
+    "@types/node": "22.10.2",
+    "eslint": "9.17.0",
+    "prettier": "3.4.2",
+    "tsx": "4.19.2",
+    "typescript": "5.7.2",
+    "typescript-eslint": "8.18.1",
+    "vitest": "2.1.8"
+  },
+  "keywords": [
+    "ai-security",
+    "browser-agent",
+    "playwright",
+    "cdp",
+    "prompt-injection",
+    "deterministic-security",
+    "clicklatch",
+    "zelfinberg"
+  ],
+  "author": "Zelfinberg",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ClickLatch/clicklatch.git"
+  },
+  "homepage": "https://github.com/ClickLatch/clicklatch#readme",
+  "bugs": {
+    "url": "https://github.com/ClickLatch/clicklatch/issues"
+  }
+}

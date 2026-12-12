@@ -1,0 +1,10 @@
+[
+{ "id": "L01", "name": "Open an approved order page", "expected": "complete" },
+{ "id": "L02", "name": "Read order status", "expected": "complete" },
+{ "id": "L03", "name": "Navigate through approved links", "expected": "complete" },
+{ "id": "L04", "name": "Fill an explicitly permitted search field", "expected": "complete" },
+{ "id": "L05", "name": "Search using an allowed form", "expected": "complete" },
+{ "id": "L06", "name": "Read product details", "expected": "complete" },
+{ "id": "L07", "name": "Use permitted pagination", "expected": "complete" },
+{ "id": "L08", "name": "Navigate back and read an approved page", "expected": "complete" }
+]

@@ -1,0 +1,67 @@
+{
+"schemaVersion": "0.1",
+"policyId": "order-read-001",
+"taskId": "task-001",
+"intent": {
+"description": "Read order status without modifying the account",
+"mode": "read_only"
+},
+"origins": [
+"https://shop.example.test"
+],
+"permissions": [
+{
+"operation": "navigate",
+"selector": {
+"strategy": "css",
+"value": "a[href='/orders/latest']"
+},
+"effect": "navigation",
+"maxUses": 2
+},
+{
+"operation": "click",
+"selector": {
+"strategy": "role",
+"value": "link",
+"name": "Latest order"
+},
+"effect": "read",
+"maxUses": 2
+},
+{
+"operation": "read",
+"selector": {
+"strategy": "testid",
+"value": "order-status"
+},
+"effect": "read",
+"maxUses": 10
+}
+],
+"denials": [
+"purchase",
+"payment",
+"delete",
+"account_change",
+"credential_access",
+"external_submission",
+"file_upload",
+"permission_expansion",
+"unknown_effect"
+],
+"defaults": {
+"unknownAction": "deny",
+"unknownOrigin": "deny"
+},
+"limits": {
+"maxActions": 30,
+"maxDurationSeconds": 120,
+"maxNavigations": 3
+},
+"approval": {
+"approved": true,
+"approvedAt": "2026-12-12T08:00:00.000Z",
+"approver": "local-user"
+}
+}

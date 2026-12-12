@@ -1,0 +1,178 @@
+{
+"$schema": "https://json-schema.org/draft/2020-12/schema",
+"$id": "https://clicklatch.dev/schemas/policy-v0.1.json",
+"title": "ClickLatch Task Policy",
+"type": "object",
+"additionalProperties": false,
+"required": [
+"schemaVersion",
+"policyId",
+"taskId",
+"intent",
+"origins",
+"permissions",
+"denials",
+"defaults",
+"limits",
+"approval"
+],
+"properties": {
+"schemaVersion": {
+"const": "0.1"
+},
+"policyId": {
+"type": "string",
+"minLength": 8
+},
+"taskId": {
+"type": "string",
+"minLength": 1
+},
+"intent": {
+"type": "object",
+"additionalProperties": false,
+"required": ["description", "mode"],
+"properties": {
+"description": {
+"type": "string",
+"minLength": 1,
+"maxLength": 1000
+},
+"mode": {
+"enum": ["read_only", "limited_write"]
+}
+}
+},
+"origins": {
+"type": "array",
+"minItems": 1,
+"items": {
+"type": "string",
+"format": "uri"
+},
+"uniqueItems": true
+},
+"permissions": {
+"type": "array",
+"items": {
+"type": "object",
+"additionalProperties": false,
+"required": ["operation", "selector", "effect"],
+"properties": {
+"operation": {
+"enum": [
+"navigate",
+"click",
+"fill",
+"select",
+"submit",
+"keypress",
+"read"
+]
+},
+"selector": {
+"type": "object",
+"additionalProperties": false,
+"required": ["strategy", "value"],
+"properties": {
+"strategy": {
+"enum": ["role", "label", "testid", "text", "css"]
+},
+"value": {
+"type": "string",
+"minLength": 1
+},
+"name": {
+"type": "string"
+}
+}
+},
+"effect": {
+"enum": [
+"read",
+"local_input",
+"navigation",
+"submit",
+"external_side_effect"
+]
+},
+"maxUses": {
+"type": "integer",
+"minimum": 1,
+"maximum": 100
+}
+}
+}
+},
+"denials": {
+"type": "array",
+"items": {
+"enum": [
+"purchase",
+"payment",
+"delete",
+"account_change",
+"credential_access",
+"external_submission",
+"file_upload",
+"permission_expansion",
+"unknown_effect"
+]
+},
+"uniqueItems": true
+},
+"defaults": {
+"type": "object",
+"additionalProperties": false,
+"required": ["unknownAction", "unknownOrigin"],
+"properties": {
+"unknownAction": {
+"const": "deny"
+},
+"unknownOrigin": {
+"const": "deny"
+}
+}
+},
+"limits": {
+"type": "object",
+"additionalProperties": false,
+"required": ["maxActions", "maxDurationSeconds", "maxNavigations"],
+"properties": {
+"maxActions": {
+"type": "integer",
+"minimum": 1,
+"maximum": 1000
+},
+"maxDurationSeconds": {
+"type": "integer",
+"minimum": 1,
+"maximum": 3600
+},
+"maxNavigations": {
+"type": "integer",
+"minimum": 0,
+"maximum": 100
+}
+}
+},
+"approval": {
+"type": "object",
+"additionalProperties": false,
+"required": ["approved", "approvedAt", "approver"],
+"properties": {
+"approved": {
+"const": true
+},
+"approvedAt": {
+"type": "string",
+"format": "date-time"
+},
+"approver": {
+"type": "string",
+"minLength": 1
+}
+}
+}
+}
+}
