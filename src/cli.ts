@@ -158,7 +158,8 @@ console.log(` REPORT: ${htmlPath}`);
 console.log(` AUDIT: ${report.auditPath}\n`);
 console.log(" CHAOS SUITE COMPLETE");
 }
-process.exit(report.exitCode);
+// Set exitCode instead of calling process.exit() so large --json output is fully flushed to pipes.
+process.exitCode = report.exitCode;
 });
 program
 .command("version")

@@ -1,0 +1,48 @@
+name: Action self-test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  local-script:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: bash scripts/test-action.sh
+
+  uses-action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Chaos gate
+        id: chaos
+        uses: ./
+        with:
+          mode: chaos
+          audit-path: clicklatch-audit.jsonl
+      - name: Validate policy
+        uses: ./
+        with:
+          mode: validate
+          policy: fixtures/policies/legitimate-shopping.json
+      - name: Verify audit chain
+        uses: ./
+        with:
+          mode: verify
+          audit-path: clicklatch-audit.jsonl
+      - name: Check outputs
+        env:
+          STATUS: ${{ steps.chaos.outputs.status }}
+        run: test "$STATUS" = pass

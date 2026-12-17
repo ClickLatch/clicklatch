@@ -1,4 +1,11 @@
 # Changelog
+## Unreleased
+
+- Added a GitHub Marketplace composite action (`action.yml`): ClickLatch Browser Agent Security Gate with `chaos`, `validate` and `verify` modes, a job summary and a `status` output.
+- Added `scripts/test-action.sh` and an "Action self-test" workflow.
+- Fixed `clicklatch chaos --json` output being cut off at 64 KB when piped to another process.
+- Updated dev tooling (vitest 5, eslint 9.39, typescript-eslint 8.76, tsx 4.23); `npm audit` reports 0 vulnerabilities.
+
 ## 0.1.0 — 2026-12-12 (pre-launch hardening pass + UI v2)
 ### Security & dependencies
 - Upgraded `playwright`/`@playwright/test` 1.49.1 → 1.66.0 (Chromium 160), `zod` 3.24.1 → 4.6.7, `ajv` 8.17.1 → 8.20.0. `npm audit --omit=dev`: 0 vulnerabilities (was 1 moderate, 2 high).

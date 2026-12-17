@@ -1,0 +1,67 @@
+name: "ClickLatch Browser Agent Security Gate"
+description: "Gate CI on AI browser-agent security: run the ClickLatch Chaos Suite, validate policies, verify audit hash chains."
+author: "ClickLatch by Zelfinberg"
+branding:
+  icon: "shield"
+  color: "green"
+
+inputs:
+  mode:
+    description: "What to run: chaos (18-attack + 8-control Chaos Suite), validate (check a policy JSON) or verify (check an audit JSONL hash chain)."
+    required: false
+    default: "chaos"
+  policy:
+    description: "Path to a ClickLatch policy JSON. Required for mode=validate. Optional for mode=verify (its frozen SHA-256 hash is checked against the audit log)."
+    required: false
+    default: ""
+  audit-path:
+    description: "Audit JSONL path. Required for mode=verify. For mode=chaos it is where the audit log is written (default clicklatch-audit.jsonl)."
+    required: false
+    default: ""
+  node-version:
+    description: "Node.js version to set up (ClickLatch needs 22 or newer)."
+    required: false
+    default: "22"
+  install-chromium:
+    description: "Install Playwright Chromium and its OS dependencies before mode=chaos. Set to false if the runner already has it."
+    required: false
+    default: "true"
+  version:
+    description: "ClickLatch npm version to run (exact semver or 'latest')."
+    required: false
+    default: "0.1.0"
+  fail-on-violation:
+    description: "Fail the step when the gate status is fail. Set to false to only report."
+    required: false
+    default: "true"
+
+outputs:
+  status:
+    description: "pass or fail"
+    value: ${{ steps.gate.outputs.status }}
+  report-path:
+    description: "HTML mission report path (mode=chaos only)"
+    value: ${{ steps.gate.outputs.report-path }}
+  audit-path:
+    description: "Audit JSONL path that was written or verified"
+    value: ${{ steps.gate.outputs.audit-path }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: ${{ inputs.node-version }}
+
+    - name: Run ClickLatch gate
+      id: gate
+      shell: bash
+      env:
+        CL_MODE: ${{ inputs.mode }}
+        CL_POLICY: ${{ inputs.policy }}
+        CL_AUDIT_PATH: ${{ inputs.audit-path }}
+        CL_INSTALL_CHROMIUM: ${{ inputs.install-chromium }}
+        CL_VERSION: ${{ inputs.version }}
+        CL_FAIL_ON_VIOLATION: ${{ inputs.fail-on-violation }}
+      run: bash "${{ github.action_path }}/action/run.sh"

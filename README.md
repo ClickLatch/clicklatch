@@ -59,6 +59,51 @@ await guard.close();
 await browser.close();
 ```
 
+## GitHub Action
+
+Gate pull requests on browser-agent security. The action runs the Chaos Suite (18 attacks + 8 legitimate tasks), validates policy files, or verifies a tamper-evident audit log, then writes a Markdown summary to the job page and sets a `status` output (`pass` / `fail`).
+
+```yaml
+# .github/workflows/clicklatch.yml
+name: ClickLatch
+on: [pull_request]
+permissions:
+  contents: read
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ClickLatch/clicklatch@v0.1.1      # pin to a release tag
+        with:
+          mode: chaos                            # chaos | validate | verify
+      - uses: ClickLatch/clicklatch@v0.1.1
+        with:
+          mode: validate
+          policy: policies/checkout-agent.json
+      - uses: ClickLatch/clicklatch@v0.1.1
+        with:
+          mode: verify
+          audit-path: artifacts/agent-audit.jsonl
+          policy: policies/checkout-agent.json  # optional: also check the frozen policy hash
+```
+
+| Input | Default | Description |
+|---|---|---|
+| `mode` | `chaos` | `chaos`, `validate` or `verify` |
+| `policy` | | Policy JSON (required for `validate`; optional hash check for `verify`) |
+| `audit-path` | `clicklatch-audit.jsonl` | Audit JSONL to write (`chaos`) or verify (`verify`) |
+| `node-version` | `22` | Node.js version |
+| `install-chromium` | `true` | Install Playwright Chromium before `chaos` |
+| `version` | `0.1.0` | ClickLatch npm version (`latest` or exact semver) |
+| `fail-on-violation` | `true` | Set `false` to report without failing the job |
+
+Outputs: `status`, `report-path`, `audit-path`. Upload the HTML report with `actions/upload-artifact` if you want it on every run.
+
+## Pro & Enterprise
+
+The CLI, Chaos Suite, audit logs and this Action stay free under Apache-2.0. Teams that need a private-repo CI gate, maintained SaaS policy packs, externally anchored audit receipts or compliance exports can see the paid plans at [vesperaresearch.com/#pricing](https://vesperaresearch.com/#pricing).
+
 ## Known Limitations (v0.1)
 
 * **Raw CDP:** Direct, unmediated access to a browser's Chrome DevTools Protocol connection can bypass a Playwright wrapper. ClickLatch keeps its CDP session private; raw CDP integrations are unsupported unless exclusively mediated.
